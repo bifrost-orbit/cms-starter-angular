@@ -53,10 +53,9 @@ app.use(express.static(browserDistFolder, { maxAge: '1y', index: false, redirect
 
 app.get('/{*path}', async (req, res, next) => {
   try {
+    // A ?preview= token works on its own, so the preview needs no cookie inside the editor's frame.
     const token = typeof req.query['preview'] === 'string' ? req.query['preview'] : null
-    if (token) return res.redirect(307, `/api/preview?${new URLSearchParams({ preview: token, path: req.path })}`)
-
-    const { valid: preview } = await cms().checkPreview(previewCookie(req))
+    const { valid: preview } = await cms().checkPreview(token ?? previewCookie(req))
     const result = await resolvePage(req.path, preview)
     if (result.kind === 'redirect') return res.redirect(result.status, result.to)
 
